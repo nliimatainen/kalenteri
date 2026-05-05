@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="fi">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>TIKOn Kesäkalenteri 2026</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #fff;
+      color: #111;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+
+    h1 {
+      text-align: center;
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    p.subtitle {
+      text-align: center;
+      color: #555;
+      margin-bottom: 32px;
+      font-size: 0.95rem;
+    }
+
+    /* PÄIVÄMÄÄRÄN SYÖTTÖKENTTÄ */
+
+    .date-section {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 48px;
+    }
+
+    .date-section label {
+      font-size: 1.1rem;
+      font-weight: bold;
+    }
+
+    .date-section input[type="date"] {
+      font-size: 1.1rem;
+      padding: 8px 12px;
+      border: 2px solid #111;
+      border-radius: 4px;
+    }
+
+    /* LUUKKUJEN RUUDUKKO */
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    /* YKSITTÄINEN LUUKKU (kiinni) */
+
+    .luukku {
+      background: #111;
+      color: #fff;
+      border-radius: 8px;
+      padding: 24px 16px;
+      min-height: 160px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: default;
+      transition: background 0.3s;
+    }
+
+    .luukku .numero {
+      font-size: 2.5rem;
+      font-weight: bold;
+      line-height: 1;
+    }
+
+    .luukku .viikko-label {
+      font-size: 0.75rem;
+      margin-top: 6px;
+      opacity: 0.6;
+    }
+
+    /* AUKI OLEVA LUUKKU */
+
+    .luukku.auki {
+      background: #1a6e2e;
+      cursor: default;
+    }
+
+    .luukku.auki .numero {
+      display: none;
+    }
+
+    .luukku.auki .vinkki {
+      display: block;
+    }
+
+    /* VINKKISISÄLTÖ */
+
+    .vinkki {
+      display: none;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .vinkki .pvm {
+      font-size: 0.75rem;
+      opacity: 0.8;
+      margin-bottom: 8px;
+    }
+
+    .vinkki .otsikko {
+      font-weight: bold;
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HTML-RAKENNE -->
+
+  <h1>☀️ TIKOn Kesäkalenteri 2026</h1>
+
+  <p class="subtitle">Kesäloma 18.5.–2.9.2026 · 13 viikkoa · 13 luukkua</p>
+
+  <!-- Päivämäärän syöttökenttä -->
+  <div class="date-section">
+    <label for="paivamaara">Päivämäärä:</label>
+    <input type="date" id="paivamaara" min="2026-05-18" max="2026-09-02">
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <script>
+    /* VIIKKODATA: taulukko, jossa jokainen kohta edustaa yhtä kalenterin viikkoa. */
+    const viikot = [
+      {
+        alku: "2026-05-18",
+        otsikko: "Maailman liikuntapäivä -haaste",
+        teksti: "Kävele tai pyöräile töihin koko viikko! (tai vaikka alepa fillarilla alepaan)",
+      },
+      {
+        alku: "2026-05-25",
+        otsikko: "Korkeasaarireissu",
+        teksti: "Mene korkeasaareen ja laske montako apinaa tuli vastaan",
+      },
+      {
+        alku: "2026-06-01",
+        otsikko: "Lammassaari",
+        teksti: "Mene lammassaareen ja laske lampaita. Älä nukahda",
+      },
+      {
+        alku: "2026-06-08",
+        otsikko: "Helsinki Jazz Festival",
+        teksti: "Rautatientorilla ilmaisia ulkokonsertteja. Pukeudu baskeriin",
+      },
+      {
+        alku: "2026-06-15",
+        otsikko: "Mustikkamaan uimaranta",
+        teksti: "Mene uimaan ennen kuin sinilevät valtaa",
+      },
+      {
+        alku: "2026-06-22",
+        otsikko: "Juhannusviikko",
+        teksti: "Mene seurasaareen äläkä polta itseäsi",
+      },
+      {
+        alku: "2026-06-29",
+        otsikko: "Uunisaari",
+        teksti: "Käy uimassa. Juo pirtelö senjälkeen mattolaiturilla",
+      },
+      {
+        alku: "2026-07-06",
+        otsikko: "Linnanmäki",
+        teksti: "Syö paljon ja käy sen jälkeen laitteissa missä pyöritään paljon pääalaspäin",
+      },
+      {
+        alku: "2026-07-13",
+        otsikko: "Melontaretki Vanhankaupunginlahdella",
+        teksti: "Vuokraa kanootti Arabianrannasta ja  katso pysytkö pinnalla",
+      },
+      {
+        alku: "2026-07-20",
+        otsikko: "Suppaile töölönlahdella",
+        teksti: "Vuokkraa lauta ja nauti. Varo sorsia ja hanhia",
+      },
+      {
+        alku: "2026-07-27",
+        otsikko: "Hietsu",
+        teksti: "Käy hietsun ulkosalilla",
+      },
+      {
+        alku: "2026-08-03",
+        otsikko: "Padelia hietsussa",
+        teksti: "Osu palloon",
+      },
+      {
+        alku: "2026-08-10",
+        otsikko: "Kesä on ohi",
+        teksti: "Käy ostamassa villapaita",
+      }
+    ];
+
+    /* APUFUNKTIO: parseDate muuntaa merkkijonon (esim. "2026-05-18") JavaScript Date -olioksi.*/
+
+    function parseDate(str) {
+      const [y, m, d] = str.split("-").map(Number);
+      // split("-") pilkkoo merkkijonon osiin, map(Number) muuntaa ne luvuiksi
+      return new Date(y, m - 1, d);
+      // Huom: kuukaudet ovat JavaScriptissä 0-indeksoituja (tammikuu = 0), siksi m - 1
+    }
+
+    /* APUFUNKTIO: formatPvm muuntaa viikon alkupäivän merkkijonon luettavaksi viikoksi */
+    function formatPvm(str) {
+      const d = parseDate(str);          // Viikon ensimmäinen päivä
+      const loppu = new Date(d);
+      loppu.setDate(loppu.getDate() + 6); // Lisätään 6 päivää eli viikon viimeinen päivä (sunnuntai)
+
+      // Sisäinen apufunktio: muuntaa Date-olion "PP.KK." -muotoon
+      const fmt = (dt) =>
+        dt.getDate() + "." + (dt.getMonth() + 1) + ".";
+
+      return fmt(d) + "–" + fmt(loppu); // Yhdistetään alku ja loppu väliviivalla
+    }
+
+    /* PÄÄFUNKTIO: renderGrid piirtää kaikki 13 luukkua ruudukkoon uudelleen valitun päivämäärän perusteella. */
+    function renderGrid(valittuPvm) {
+      const grid = document.getElementById("grid");
+      grid.innerHTML = ""; // Tyhjennetään ruudukko ennen uudelleenpiirtoa
+
+      viikot.forEach((viikko, i) => {
+        // Lasketaan viikon alku- ja loppupäivä
+        const alku = parseDate(viikko.alku);
+        const loppu = new Date(alku);
+        loppu.setDate(loppu.getDate() + 6);
+
+        // Luukku on auki jos valittu päivämäärä on viikon alkupäivänä tai myöhemmin
+        const auki = valittuPvm && valittuPvm >= alku;
+
+        // Luodaan uusi div-elementti luukulle
+        const div = document.createElement("div");
+        // Lisätään "auki"-luokka jos luukku pitää avata, muuten pelkkä "luukku"
+        div.className = "luukku" + (auki ? " auki" : "");
+
+        if (auki) {
+          // Auki oleva luukku: näytetään menovinkki
+          div.innerHTML = `
+          <div class="vinkki">
+            <div class="pvm">Viikko ${i + 1} · ${formatPvm(viikko.alku)}</div>
+            <div class="otsikko">${viikko.otsikko}</div>
+            <div>${viikko.teksti}</div>
+          </div>`;
+        } else {
+          // Kiinni oleva luukku: näytetään numero ja päivämääräväli
+          div.innerHTML = `
+          <div class="numero">${i + 1}</div>
+          <div class="viikko-label">${formatPvm(viikko.alku)}</div>`;
+        }
+
+        // Lisätään valmis luukku ruudukkoon
+        grid.appendChild(div);
+      });
+    }
+
+    /* ALUSTUS SIVUN LATAUTUESSA: asetetaan päivämääräkentän arvoksi tämän päivän päivämäärä ja piirretään ruudukko heti sen perusteella. */
+    const today = new Date();
+    const todayStr = today.toISOString().split("T")[0];
+    // toISOString() palauttaa esim. "2026-05-05T12:00:00.000Z",
+    // split("T")[0] ottaa vain päivämääräosan "2026-05-05"
+
+    const input = document.getElementById("paivamaara");
+    input.value = todayStr; // Asetetaan kentän arvo
+    renderGrid(today);      // Piirretään ruudukko tänään-päivällä
+
+    /* TAPAHTUMANKUUNTELIJA: päivämäärä muuttuu joka kerta kun käyttäjä valitsee uuden päivämäärän, piirretään ruudukko uudelleen valitun päivämäärän perusteella. */
+    input.addEventListener("change", () => {
+      const val = input.value; // Kenttä palauttaa merkkijonon, esim. "2026-06-15"
+      renderGrid(val ? parseDate(val) : null);
+      // Jos kenttä on tyhjä (val on ""), annetaan null → kaikki luukut kiinni
+    });
+  </script>
+</body>
+
+</html>
